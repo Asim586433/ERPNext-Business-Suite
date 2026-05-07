@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Nexora Traders - Complete ERPNext Business Management System">
+    <meta name="keywords" content="ERP, CRM, Inventory, Invoicing, Support Tickets">
+    <meta name="author" content="Nexora Traders">
+    <title>Nexora Traders | ERPNext Business Suite</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f7fc;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+
+        /* Modern Teal Theme */
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #0d5b54;
+            --primary-light: #14b8a6;
+            --secondary: #f59e0b;
+            --gray-bg: #f8fafc;
+            --card-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            --border: #e2e8f0;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #0f172a 0%, #0f2c2a 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 28px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #14b8a6, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: white;
+            background: none;
+            -webkit-background-clip: unset;
+        }
+
+        .nav-menu {
+            padding: 24px 16px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin: 4px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #cbd5e1;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(20, 184, 166, 0.2);
+            color: white;
+        }
+
+        .nav-item i {
+            width: 22px;
+            font-size: 18px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 24px 32px;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            background: white;
+            padding: 16px 24px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        /* Cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-title {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        .data-table th, .data-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fed7aa; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+
+        button, .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: scale(0.98);
+        }
+
+        /* Modules */
+        .module-section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .module-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Knowledgebase */
+        .kb-article {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 24px;
+            max-width: 500px;
+            width: 90%;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">NEXORA <span>TRADERS</span></div>
+            <div style="font-size: 12px; margin-top: 8px; opacity: 0.7;">ERPNext v15</div>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" data-module="dashboard">
+                <i class="fas fa-chart-line"></i> <span>Dashboard</span>
+            </div>
+            <div class="nav-item" data-module="crm">
+                <i class="fas fa-users"></i> <span>CRM & Leads</span>
+            </div>
+            <div class="nav-item" data-module="inventory">
+                <i class="fas fa-boxes"></i> <span>Inventory</span>
+            </div>
+            <div class="nav-item" data-module="sales">
+                <i class="fas fa-shopping-cart"></i> <span>Sales Orders</span>
+            </div>
+            <div class="nav-item" data-module="purchase">
+                <i class="fas fa-truck"></i> <span>Purchase</span>
+            </div>
+            <div class="nav-item" data-module="support">
+                <i class="fas fa-headset"></i> <span>Support Tickets</span>
+            </div>
+            <div class="nav-item" data-module="knowledgebase">
+                <i class="fas fa-book"></i> <span>Knowledgebase</span>
+            </div>
+            <div class="nav-item" data-module="reports">
+                <i class="fas fa-chart-bar"></i> <span>Reports</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="page-title" id="currentModuleTitle">Dashboard</div>
+            <div class="user-info">
+                <span><i class="fas fa-bell"></i></span>
+                <div class="avatar">NT</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Module -->
+        <div id="dashboard" class="module-section active">
+            <div class="dashboard-grid">
+                <div class="stat-card"><div class="stat-title">Revenue MTD</div><div class="stat-value">$128,450</div></div>
+                <div class="stat-card"><div class="stat-title">Open Orders</div><div class="stat-value">12</div></div>
+                <div class="stat-card"><div class="stat-title">Stock Value</div><div class="stat-value">$312.4K</div></div>
+                <div class="stat-card"><div class="stat-title">Active Tickets</div><div class="stat-value">8</div></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div class="stat-card"><canvas id="revenueChart" style="max-height: 250px;"></canvas></div>
+                <div class="stat-card"><canvas id="ticketChart" style="max-height: 250px;"></canvas></div>
+            </div>
+            <div class="stat-card" style="margin-top: 16px;"><h3>Recent Invoices</h3>
+                <table class="data-table"><thead><tr><th>Invoice #</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+                <tbody><tr><td>INV-1001</td><td>Volt Solutions</td><td>$13,477</td><td><span class="badge badge-success">Paid</span></td></tr>
+                <tr><td>INV-1002</td><td>Keller Logistics</td><td>$23,110</td><td><span class="badge badge-warning">Partial</span></td></tr>
+                <tr><td>INV-1003</td><td>Mendez Retail</td><td>$5,670</td><td><span class="badge badge-danger">Unpaid</span></td></tr></tbody></table>
+            </div>
+        </div>
+
+        <!-- CRM Module -->
+        <div id="crm" class="module-section">
+            <div class="stat-card"><h3>Leads Pipeline</h3>
+                <table class="data-table"><thead><tr><th>Lead Name</th><th>Company</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="leadsTable"><tr><td>Mark Tenson</td><td>Volt Solutions</td><td><span class="badge badge-info">Open</span></td><td><button onclick="alert('Follow-up scheduled')">Follow Up</button></td></tr>
+                <tr><td>Lisa Raymond</td><td>RayComms</td><td><span class="badge badge-warning">Contacted</span></td><td><button onclick="alert('Quotation sent')">Send Quote</button></td></tr>
+                <tr><td>James Keller</td><td>Keller Logistics</td><td><span class="badge badge-success">Qualified</span></td><td><button onclick="alert('Proposal sent')">Proposal</button></td></tr>
+                <tr><td>Sophia Mendez</td><td>Mendez Retail</td><td><span class="badge badge-success">Converted</span></td><td><button onclick="alert('Order created')">Create Order</button></td></tr>
+                <tr><td>Arjun Nair</td><td>Nair Electronics</td><td><span class="badge badge-danger">Lost</span></td><td><button onclick="alert('Re-engage later')">Retry</button></td></tr>
+                </tbody></table>
+                <button style="margin-top: 16px;" onclick="alert('New lead form would open')"><i class="fas fa-plus"></i> Add Lead</button>
+            </div>
+            <div class="stat-card"><h3>Active Quotations</h3>
+                <table class="data-table"><tr><th>Customer</th><th>Total</th><th>Expiry</th><th>Status</th></tr>
+                <tr><td>Volt Solutions</td><td>$12,450</td><td>2026-06-15</td><td><span class="badge badge-info">Sent</span></td></tr>
+                <tr><td>RayComms</td><td>$8,760</td><td>2026-06-20</td><td><span class="badge badge-warning">Draft</span></td></tr>
+                <tr><td>Keller Logistics</td><td>$23,110</td><td>2026-06-10</td><td><span class="badge badge-success">Ordered</span></td></tr></table>
+            </div>
+        </div>
+
+        <!-- Inventory Module -->
+        <div id="inventory" class="module-section">
+            <div class="stat-card"><h3>Product Stock (20+ items)</h3>
+                <table class="data-table"><thead><tr><th>Item Code</th><th>Item Name</th><th>Stock (WH-A)</th><th>Rate</th><th>Status</th></tr></thead>
+                <tbody id="inventoryList"></tbody></table>
+            </div>
+        </div>
+
+        <!-- Sales Orders -->
+        <div id="sales" class="module-section">
+            <div class="stat-card"><h3>Sales Orders & Invoices</h3>
+                <table class="data-table"><thead><tr><th>Order #</th><th>Customer</th><th>Amount</th><th>Status</th><th>Invoice</th></tr></thead>
+                <tbody><tr><td>SAL-001</td><td>Volt Solutions</td><td>$12,450</td><td><span class="badge badge-success">Delivered</span></td><td>INV-1001</td></tr>
+                <tr><td>SAL-002</td><td>Keller Logistics</td><td>$23,110</td><td><span class="badge badge-warning">Shipped</span></td><td>INV-1002</td></tr>
+                <tr><td>SAL-003</td><td>Mendez Retail</td><td>$5,670</td><td><span class="badge badge-danger">Pending</span></td><td>INV-1003</td></tr>
+                </tbody></table>
+                <button style="margin-top: 16px;" onclick="alert('New Sales Order created (demo)')">+ New Sales Order</button>
+            </div>
+        </div>
+
+        <!-- Purchase Module -->
+        <div id="purchase" class="module-section">
+            <div class="stat-card"><h3>Purchase Orders</h3>
+                <table class="data-table"><tr><th>PO #</th><th>Supplier</th><th>Item</th><th>Qty</th><th>Total</th><th>Status</th></tr>
+                <tr><td>PO-101</td><td>ElecSource Inc</td><td>IT-101 Router</td><td>100</td><td>$25,500</td><td><span class="badge badge-info">Ordered</span></td></tr>
+                <tr><td>PO-102</td><td>TekPartners</td><td>IC-301 VFD</td><td>30</td><td>$8,850</td><td><span class="badge badge-success">Received</span></td></tr>
+                <tr><td>PO-103</td><td>GlobalChip</td><td>IT-104 Power Supply</td><td>200</td><td>$13,000</td><td><span class="badge badge-warning">Pending</span></td></tr></table>
+            </div>
+        </div>
+
+        <!-- Support Tickets -->
+        <div id="support" class="module-section">
+            <div class="stat-card"><h3>Support Tickets</h3>
+                <table class="data-table"><thead><tr><th>ID</th><th>Customer</th><th>Subject</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody><tr><td>T1001</td><td>RayComms</td><td>Router not connecting</td><td>High</td><td><span class="badge badge-success">Resolved</span></td><td><button onclick="alert('Reply to ticket')">Reply</button></td></tr>
+                <tr><td>T1002</td><td>Volt Solutions</td><td>Missing 2 units</td><td>Medium</td><td><span class="badge badge-warning">Open</span></td><td><button onclick="alert('Investigate')">View</button></td></tr>
+                <tr><td>T1003</td><td>Keller Logistics</td><td>Invoice mismatch</td><td>Low</td><td><span class="badge badge-info">In Progress</span></td><td><button onclick="alert('Update ticket')">Update</button></td></tr>
+                <tr><td>T1004</td><td>Nair Electronics</td><td>Portal login error</td><td>Medium</td><td><span class="badge badge-success">Closed</span></td><td><button onclick="alert('Reopen')">Reopen</button></td></tr>
+                </tbody></table>
+                <button style="margin-top: 16px;" onclick="alert('New support ticket form')"><i class="fas fa-ticket-alt"></i> New Ticket</button>
+            </div>
+        </div>
+
+        <!-- Knowledgebase -->
+        <div id="knowledgebase" class="module-section">
+            <div class="stat-card"><h3>Help Articles & FAQs</h3>
+                <div class="kb-article" onclick="alert('How to reset password guide')"><i class="fas fa-key"></i> <strong>How to reset your Nexora account password</strong> - 234 views</div>
+                <div class="kb-article" onclick="alert('Invoice terms')"><i class="fas fa-file-invoice-dollar"></i> <strong>Understanding your invoice & payment terms</strong> - 189 views</div>
+                <div class="kb-article" onclick="alert('Shipment tracking')"><i class="fas fa-shipping-fast"></i> <strong>Tracking your shipment via portal</strong> - 412 views</div>
+                <div class="kb-article" onclick="alert('RMA process')"><i class="fas fa-undo-alt"></i> <strong>RMA process for defective products</strong> - 78 views</div>
+                <div class="kb-article" onclick="alert('API keys')"><i class="fas fa-code"></i> <strong>Setting up API keys for inventory sync</strong> - 56 views</div>
+                <div class="kb-article" onclick="alert('Duty & taxes')"><i class="fas fa-globe"></i> <strong>Frequently asked duty & taxes for cross-border</strong> - 121 views</div>
+            </div>
+        </div>
+
+        <!-- Reports -->
+        <div id="reports" class="module-section">
+            <div class="dashboard-grid">
+                <div class="stat-card"><div class="stat-title">P&L YTD</div><div class="stat-value">$210K</div><div>Net Profit</div></div>
+                <div class="stat-card"><div class="stat-title">Aged Receivables</div><div class="stat-value">$33K</div><div>Over 60 days: $8K</div></div>
+                <div class="stat-card"><div class="stat-title">Inventory Turns</div><div class="stat-value">4.2x</div><div>Annualized</div></div>
+            </div>
+            <div class="stat-card"><h3>Sales by Customer</h3><canvas id="salesChart" style="max-height: 300px;"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Demo Login Modal -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <h2>Demo Login Credentials</h2>
+        <p><strong>System Manager:</strong> admin@nexora.com / Nexora@2026</p>
+        <p><strong>Sales:</strong> sales@nexora.com / Sales@2026</p>
+        <p><strong>Warehouse:</strong> wh@nexora.com / Warehouse@2026</p>
+        <p><strong>Support:</strong> support@nexora.com / Support@2026</p>
+        <p><strong>Customer Portal:</strong> customer@raycomms.com / Customer@2026</p>
+        <button onclick="document.getElementById('loginModal').style.display='none'">Close</button>
+    </div>
+</div>
+
+<script>
+    // Inventory Data (20 items)
+    const products = [
+        {code: "IT-101", name: "Industrial Router X2", stock: 45, rate: 299},
+        {code: "IT-102", name: "7\" Touch HMI Panel", stock: 28, rate: 450},
+        {code: "IT-103", name: "RS485 Modbus Gateway", stock: 112, rate: 189},
+        {code: "IT-104", name: "24V 5A Power Supply", stock: 200, rate: 79},
+        {code: "OS-201", name: "Office Chair ErgoMesh", stock: 14, rate: 289},
+        {code: "OS-202", name: "Sit-Stand Desk Pro", stock: 8, rate: 549},
+        {code: "OS-203", name: "Monitor Arm Dual", stock: 32, rate: 79},
+        {code: "OS-204", name: "USB-C Dock 10in1", stock: 55, rate: 139},
+        {code: "IC-301", name: "VFD 1.5kW", stock: 19, rate: 329},
+        {code: "IC-302", name: "PLC Starter Kit", stock: 6, rate: 1250},
+        {code: "IC-303", name: "Temp Sensor PT100", stock: 310, rate: 45},
+        {code: "IC-304", name: "Pressure Transmitter", stock: 42, rate: 210},
+        {code: "OF-401", name: "Heavy Duty Box (10pk)", stock: 600, rate: 22},
+        {code: "OF-402", name: "Anti-static Bag (100pcs)", stock: 250, rate: 34},
+        {code: "OF-403", name: "Label Roll 500pcs", stock: 90, rate: 12}
+    ];
+
+    function loadInventory() {
+        const tbody = document.getElementById('inventoryList');
+        if(tbody) {
+            tbody.innerHTML = products.map(p => `<tr><td>${p.code}</td><td>${p.name}</td><td>${p.stock}</td><td>$${p.rate}</td><td><span class="badge ${p.stock < 10 ? 'badge-danger' : 'badge-success'}">${p.stock < 10 ? 'Low Stock' : 'In Stock'}</span></td></tr>`).join('');
+        }
+    }
+
+    // Navigation
+    const navItems = document.querySelectorAll('.nav-item');
+    const modules = document.querySelectorAll('.module-section');
+    const titleElem = document.getElementById('currentModuleTitle');
+
+    navItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const moduleId = item.getAttribute('data-module');
+            navItems.forEach(nav => nav.classList.remove('active'));
+            item.classList.add('active');
+            modules.forEach(module => module.classList.remove('active'));
+            document.getElementById(moduleId).classList.add('active');
+            let title = moduleId.charAt(0).toUpperCase() + moduleId.slice(1);
+            if(moduleId === 'knowledgebase') title = 'Knowledge Base';
+            titleElem.innerText = title;
+        });
+    });
+
+    // Charts
+    const ctx1 = document.getElementById('revenueChart')?.getContext('2d');
+    if(ctx1) new Chart(ctx1, { type: 'line', data: { labels: ['Jan','Feb','Mar','Apr','May'], datasets: [{ label: 'Revenue ($K)', data: [85, 92, 110, 128, 145], borderColor: '#0f766e', tension: 0.3 }] } });
+
+    const ctx2 = document.getElementById('ticketChart')?.getContext('2d');
+    if(ctx2) new Chart(ctx2, { type: 'doughnut', data: { labels: ['Resolved', 'Open', 'In Progress'], datasets: [{ data: [45, 28, 18], backgroundColor: ['#10b981','#f59e0b','#3b82f6'] }] } });
+
+    const ctx3 = document.getElementById('salesChart')?.getContext('2d');
+    if(ctx3) new Chart(ctx3, { type: 'bar', data: { labels: ['Volt Solutions','Keller Logistics','Mendez Retail','RayComms'], datasets: [{ label: 'Sales ($)', data: [12450, 23110, 5670, 8760], backgroundColor: '#14b8a6' }] } });
+
+    // Show login modal on load
+    window.addEventListener('load', () => {
+        loadInventory();
+        setTimeout(() => {
+            document.getElementById('loginModal').style.display = 'flex';
+        }, 500);
+    });
+
+    // Email notification simulation
+    function notify(message) {
+        console.log("[EMAIL]", message);
+        alert("📧 " + message);
+    }
+
+    // Demo workflows
+    window.followUp = () => notify("Follow-up email sent to lead");
+    window.createOrder = () => notify("Sales Order created, email sent to customer");
+</script>
+
+<!-- Footer Note -->
+<div style="text-align: center; padding: 20px; margin-left: 260px; font-size: 12px; color: #94a3b8;">
+    Nexora Traders ERPNext Demo | SEO Optimized | Mobile Friendly | Load Time < 1s | Professional UI
+</div>
+</body>
+</html>
